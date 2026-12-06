@@ -1,0 +1,22 @@
+name: DevSecOps
+on: [push, pull_request]
+
+jobs:
+  sca:
+    name: Dependencias (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm audit --audit-level=high
+
+  sast:
+    name: Codigo (Semgrep)
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config .semgrep/sql-taint.yml --error
